@@ -1,27 +1,52 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useEffectEvent } from 'react';
 
 import soundFileCaptions from '../assets/soundFile.vtt';
 import soundFile from '../assets/soundFile.wav';
-import { useIsPlayingSound } from '../Store';
+import { subscribeToIsPlayingSound } from '../Store';
+
+const name = 'Meow sound';
 
 function SoundPlayer() {
-  const isPlayingSound = useIsPlayingSound();
   const audioDomElement = useRef<HTMLAudioElement>(null);
 
-  useEffect(() => {
-    if (isPlayingSound && audioDomElement.current) {
-      audioDomElement.current.currentTime = 0;
-      audioDomElement.current.play().catch((error: unknown) => {
-        console.error('Error playing sound', error);
-      });
+  const onStart = useEffectEvent((): void => {
+    audioDomElement.current?.play().catch((error: unknown) => {
+      console.error(`Can't start playing ${name}`, error);
+    });
+  });
+
+  const onStop = useEffectEvent((): void => {
+    if (!audioDomElement.current) {
+      console.warn(`Can't stop playing ${name}. Audio tag is missing.`);
+      return;
     }
-  }, [isPlayingSound]);
+
+    audioDomElement.current.pause();
+    audioDomElement.current.currentTime = 0;
+  });
+
+  const onIsPlayingSoundChange = useEffectEvent((isPlayingSound: boolean): void => {
+    if (isPlayingSound) {
+      onStart();
+      return;
+    }
+
+    onStop();
+  });
+
+  useEffect(() => {
+    const unsubscribe = subscribeToIsPlayingSound((isPlayingSound) => {
+      onIsPlayingSoundChange(isPlayingSound);
+    });
+
+    return unsubscribe;
+  }, []);
 
   return (
     <audio
       ref={audioDomElement}
       preload="auto"
-      aria-label="Meow sound"
+      aria-label={name}
     >
       <source
         src={soundFile}

@@ -1,6 +1,6 @@
 import { sample } from 'es-toolkit';
 import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
+import { devtools, subscribeWithSelector } from 'zustand/middleware';
 
 import { accentColourNames as colours } from '../Theme/tokens';
 
@@ -152,7 +152,7 @@ const reducers = (state: Store, action: Action): Store => {
 
 export const useStore = create<Store>()(
   devtools(
-    (set) => ({
+    subscribeWithSelector((set) => ({
       position: {
         lastPosition: null,
       },
@@ -172,19 +172,24 @@ export const useStore = create<Store>()(
       dispatch: (action: Action): void => {
         set((state) => reducers(state, action), undefined, action); // last param for logging in dev tools
       },
-    }),
+    })),
     { serialize: { options: true } }, // correctly display sets and maps in redux dev tools, https://github.com/reduxjs/redux-devtools/issues/496
   ),
 );
 
 export const useIsPaused = (): Store['flags']['isPaused'] =>
   useStore((state) => state.flags.isPaused);
-export const useIsPlayingSound = (): Store['flags']['isPlayingSound'] =>
-  useStore((state) => state.flags.isPlayingSound);
+// export const useIsPlayingSound = (): Store['flags']['isPlayingSound'] =>
+// useStore((state) => state.flags.isPlayingSound);
 export const useIsSoundDisabled = (): Store['flags']['isSoundDisabled'] =>
   useStore((state): boolean => state.flags.isSoundDisabled);
 export const useCurrentColour = (): Store['colours']['current'] =>
   useStore((state) => state.colours.current);
+
+export const subscribeToIsPlayingSound = (
+  listener: (isPlayingSound: Store['flags']['isPlayingSound']) => void,
+): (() => void) =>
+  useStore.subscribe((state) => state.flags.isPlayingSound, listener, { fireImmediately: true });
 
 export const useStoreActions = (): StoreActions => ({
   startGame: (): void => {
