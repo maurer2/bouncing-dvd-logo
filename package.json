@@ -17,7 +17,7 @@
     "lint:styles": "stylelint 'src/**/*.{css,styles.ts}'",
     "preview": "vite preview",
     "test": "vitest --browser.headless=false -w",
-    "test:headless": "vitest --browser.headless -w",
+    "test:headless": "vitest --browser.headless",
     "typecheck": "tsc --noEmit --skipLibCheck"
   },
   "dependencies": {

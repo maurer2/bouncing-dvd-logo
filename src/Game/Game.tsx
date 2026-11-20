@@ -48,7 +48,7 @@ function Game() {
           autoFocus
         />
         <SoundToggle />
-        <SoundPlayer />
+        <SoundPlayer sound="Meow sound" />
       </Styles.GameWrapper>
     </StyleSheetManager>
   );

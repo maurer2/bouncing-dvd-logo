@@ -2,41 +2,31 @@ import { useEffect, useRef, useEffectEvent } from 'react';
 
 import soundFileCaptions from '../assets/soundFile.vtt';
 import soundFile from '../assets/soundFile.wav';
-import { subscribeToIsPlayingSound } from '../Store';
+import { subscribeToCollisions, useIsSoundDisabled, useStoreActions } from '../Store';
 
-const name = 'Meow sound';
+type SoundPlayerProps = {
+  sound: string;
+};
 
-function SoundPlayer() {
+function SoundPlayer({ sound }: SoundPlayerProps) {
   const audioDomElement = useRef<HTMLAudioElement>(null);
+  const { setSoundStarted, setSoundStopped } = useStoreActions();
+  const isSoundDisabled = useIsSoundDisabled();
 
-  const onStart = useEffectEvent((): void => {
-    audioDomElement.current?.play().catch((error: unknown) => {
-      console.error(`Can't start playing ${name}`, error);
+  const onCollision = useEffectEvent((): void => {
+    if (isSoundDisabled || !audioDomElement.current) {
+      return;
+    }
+
+    audioDomElement.current.currentTime = 0;
+    audioDomElement.current.play().catch((error: unknown) => {
+      console.error(`Can't play ${sound}:`, error);
     });
   });
 
-  const onStop = useEffectEvent((): void => {
-    if (!audioDomElement.current) {
-      console.warn(`Can't stop playing ${name}. Audio tag is missing.`);
-      return;
-    }
-
-    audioDomElement.current.pause();
-    audioDomElement.current.currentTime = 0;
-  });
-
-  const onIsPlayingSoundChange = useEffectEvent((isPlayingSound: boolean): void => {
-    if (isPlayingSound) {
-      onStart();
-      return;
-    }
-
-    onStop();
-  });
-
   useEffect(() => {
-    const unsubscribe = subscribeToIsPlayingSound((isPlayingSound) => {
-      onIsPlayingSoundChange(isPlayingSound);
+    const unsubscribe = subscribeToCollisions(() => {
+      onCollision();
     });
 
     return unsubscribe;
@@ -46,7 +36,10 @@ function SoundPlayer() {
     <audio
       ref={audioDomElement}
       preload="auto"
-      aria-label={name}
+      aria-label={sound}
+      onPlay={setSoundStarted}
+      onEnded={setSoundStopped}
+      onPause={setSoundStopped}
     >
       <source
         src={soundFile}

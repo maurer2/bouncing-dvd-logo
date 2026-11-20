@@ -60,6 +60,8 @@ type StoreActions = {
   triggerCollision: () => void;
   togglePlayState: (position: Position) => void;
   toggleSoundState: () => void;
+  setSoundStarted: () => void;
+  setSoundStopped: () => void;
 };
 
 const reducers = (state: Store, action: Action): Store => {
@@ -179,17 +181,16 @@ export const useStore = create<Store>()(
 
 export const useIsPaused = (): Store['flags']['isPaused'] =>
   useStore((state) => state.flags.isPaused);
-// export const useIsPlayingSound = (): Store['flags']['isPlayingSound'] =>
-// useStore((state) => state.flags.isPlayingSound);
+export const useIsPlayingSound = (): Store['flags']['isPlayingSound'] =>
+  useStore((state) => state.flags.isPlayingSound);
 export const useIsSoundDisabled = (): Store['flags']['isSoundDisabled'] =>
   useStore((state): boolean => state.flags.isSoundDisabled);
 export const useCurrentColour = (): Store['colours']['current'] =>
   useStore((state) => state.colours.current);
 
-export const subscribeToIsPlayingSound = (
-  listener: (isPlayingSound: Store['flags']['isPlayingSound']) => void,
-): (() => void) =>
-  useStore.subscribe((state) => state.flags.isPlayingSound, listener, { fireImmediately: true });
+export const subscribeToCollisions = (
+  listener: (collisionCount: Store['stats']['collisionCount']) => void,
+): (() => void) => useStore.subscribe((state) => state.stats.collisionCount, listener);
 
 export const useStoreActions = (): StoreActions => ({
   startGame: (): void => {
@@ -201,25 +202,22 @@ export const useStoreActions = (): StoreActions => ({
   triggerCollision: (): void => {
     const {
       colours: { list, current },
-      flags: { isPlayingSound, isSoundDisabled },
     } = useStore.getState();
     const coloursWithoutCurrent = list.difference(new Set([current]));
     const newColour = sample(Array.from(coloursWithoutCurrent));
 
     useStore.getState().dispatch({ type: 'COLLISION_TRIGGERED', payload: newColour });
-
-    if (!isSoundDisabled && !isPlayingSound) {
-      useStore.getState().dispatch({ type: 'SOUND_STARTED' });
-
-      setTimeout(() => {
-        useStore.getState().dispatch({ type: 'SOUND_STOPPED' });
-      }, 750);
-    }
   },
   togglePlayState: (position: Position): void => {
     useStore.getState().dispatch({ type: 'PLAY_STATE_TOGGLED', payload: position });
   },
   toggleSoundState: (): void => {
     useStore.getState().dispatch({ type: 'SOUND_STATE_TOGGLED' });
+  },
+  setSoundStarted: (): void => {
+    useStore.getState().dispatch({ type: 'SOUND_STARTED' });
+  },
+  setSoundStopped: (): void => {
+    useStore.getState().dispatch({ type: 'SOUND_STOPPED' });
   },
 });
