@@ -25,6 +25,7 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "noEmit": true,
+    "skipLibCheck": true,
     "erasableSyntaxOnly": true
   }
 }

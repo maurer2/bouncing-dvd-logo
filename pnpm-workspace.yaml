@@ -3,6 +3,8 @@ minimumReleaseAgeExcludePrune: true # drop entries from minimumReleaseAgeExclude
 blockExoticSubdeps: true # no git branch as package url
 minimumReleaseAgeExclude:
   - '@tanstack/redact@0.2.3'
+  - 'tsrs@7.1.0'
+  - '@tsrs/*@7.1.0'
 supportedArchitectures:
   cpu:
     - arm64
