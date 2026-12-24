@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => ({
     tsconfigPaths: true,
   },
   plugins: [
-    react({ compiler: { logDiagnostics: true } }),
+    react({ compiler: { reportDiagnostics: true } }),
     // babel({
     //   presets: [
     //     reactCompilerPreset({
